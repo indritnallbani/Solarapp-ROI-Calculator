@@ -62,7 +62,14 @@ const translations = {
         annualSavingsLabel: 'Annual Savings',
         paybackPeriodLabel: 'Payback Period',
         netProfit: '25-Year Net Profit',
-        never: 'Never'
+        never: 'Never',
+        // Footer
+        contactInfo: 'Contact Information',
+        aboutApp: 'About This Tool',
+        aboutText: 'A free solar ROI calculator to help you evaluate the financial benefits of installing a solar PV system.',
+        disclaimer: 'Disclaimer',
+        disclaimerText: 'This calculator provides estimates for informational purposes only. Consult with a professional for accurate project assessment.',
+        copyright: '© 2026 Solar PV ROI Calculator. All rights reserved.'
     },
     fr: {
         title: 'Calculatrice ROI Solaire PV',
@@ -123,7 +130,14 @@ const translations = {
         annualSavingsLabel: 'Économies annuelles',
         paybackPeriodLabel: 'Période d\'amortissement',
         netProfit: 'Bénéfice net sur 25 ans',
-        never: 'Jamais'
+        never: 'Jamais',
+        // Footer
+        contactInfo: 'Coordonnées',
+        aboutApp: 'À propos de cet outil',
+        aboutText: 'Un calculateur ROI solaire gratuit pour vous aider à évaluer les avantages financiers de l\'installation d\'un système PV solaire.',
+        disclaimer: 'Avertissement',
+        disclaimerText: 'Ce calculateur fournit des estimations à titre informatif uniquement. Consultez un professionnel pour une évaluation précise du projet.',
+        copyright: '© 2026 Calculatrice ROI Solaire PV. Tous droits réservés.'
     },
     de: {
         title: 'Solaranlage ROI-Rechner',
@@ -184,7 +198,14 @@ const translations = {
         annualSavingsLabel: 'Jährliche Ersparnis',
         paybackPeriodLabel: 'Amortisationszeitraum',
         netProfit: 'Nettogewinn 25 Jahre',
-        never: 'Nie'
+        never: 'Nie',
+        // Footer
+        contactInfo: 'Kontaktinformation',
+        aboutApp: 'Über dieses Tool',
+        aboutText: 'Ein kostenloser Solaranlage-ROI-Rechner, um die finanziellen Vorteile der Installation eines Solarphotovoltaiksystems zu bewerten.',
+        disclaimer: 'Haftungsausschluss',
+        disclaimerText: 'Dieser Rechner bietet Schätzungen nur zu Informationszwecken. Konsultieren Sie einen Fachmann für eine genaue Projektbewertung.',
+        copyright: '© 2026 Solaranlage-ROI-Rechner. Alle Rechte vorbehalten.'
     },
     lb: {
         title: 'Solar PV ROI Kalkulator',
@@ -245,7 +266,14 @@ const translations = {
         annualSavingsLabel: 'Jährlechi Spuerbaarkeet',
         paybackPeriodLabel: 'Remboursement Période',
         netProfit: 'Netto Gewënn 25 Joer',
-        never: 'Ni'
+        never: 'Ni',
+        // Footer
+        contactInfo: 'Kontakt Informatiouen',
+        aboutApp: 'Iwwer dëse Kalkulator',
+        aboutText: 'En gratis Solar ROI Kalkulator fir der ze hëllefen d\'finanziell Virdeeler vun enger Solaranlage z\'evaluéieren.',
+        disclaimer: 'Haftungsausschloss',
+        disclaimerText: 'Dëse Kalkulator bitt Schätzungen nëmmen fir Informatiouns Zwecker. Konsultéiert e Professionnel fir eng exakt Projekt Bewäertung.',
+        copyright: '© 2026 Solar ROI Kalkulator. All Rechter reservéiert.'
     }
 };
 
@@ -307,6 +335,16 @@ function updatePageLanguage() {
     if (chartHeader) {
         chartHeader.textContent = t('cashFlowChart');
     }
+
+    // Update footer text
+    document.querySelectorAll('[data-key]').forEach(elem => {
+        if (elem.tagName === 'H4' || (elem.tagName === 'P' && elem.classList.contains('footer-bottom'))) {
+            const key = elem.getAttribute('data-key');
+            if (key && translations[currentLanguage][key]) {
+                elem.textContent = t(key);
+            }
+        }
+    });
     
     // Recalculate to update output labels
     calculateAndDisplay();
@@ -752,6 +790,34 @@ function addReportContent(pdf, roi, startY, pageWidth, pageHeight) {
     const consumptionText = `${t('selfConsumption')}: ${t('selfConsumptionText')} ${roi.annualProduction.toLocaleString('en-US', {maximumFractionDigits: 0})} ${t('kwhAnnually')} ${consumptionRate}% (${roi.selfConsumedSolar.toLocaleString('en-US', {maximumFractionDigits: 0})} kWh) ${t('consumed')} € ${(roi.selfConsumedSolar * roi.buyingPrice).toLocaleString('en-US', {maximumFractionDigits: 2})} ${t('perYear')} ${(100 - consumptionRate).toFixed(1)}% ${t('willBeExported')} € ${(roi.exportedSolar * roi.sellingPrice).toLocaleString('en-US', {maximumFractionDigits: 2})}.`;
     const consumptionLines = pdf.splitTextToSize(consumptionText, pageWidth - 30);
     pdf.text(consumptionLines, 15, yPos);
+    
+    yPos += consumptionLines.length * 5 + 8;
+    
+    // Footer Section
+    pdf.setDrawColor(220, 20, 60);
+    pdf.setLineWidth(0.5);
+    pdf.line(15, yPos, pageWidth - 15, yPos);
+    yPos += 8;
+    
+    pdf.setFontSize(11);
+    pdf.setFont(undefined, 'bold');
+    pdf.setTextColor(220, 20, 60);
+    pdf.text(t('contactInfo'), 15, yPos);
+    yPos += 6;
+    
+    pdf.setFontSize(9);
+    pdf.setFont(undefined, 'normal');
+    pdf.setTextColor(100, 100, 100);
+    pdf.text(`Email: info@solarcalculator.com`, 20, yPos);
+    yPos += 5;
+    pdf.text(`Phone: +352 12 345 678`, 20, yPos);
+    yPos += 8;
+    
+    pdf.setFontSize(9);
+    pdf.setFont(undefined, 'bold');
+    pdf.setTextColor(50, 50, 50);
+    const disclaimerLines = pdf.splitTextToSize(`${t('disclaimer')}: ${t('disclaimerText')}`, pageWidth - 30);
+    pdf.text(disclaimerLines, 15, yPos);
     
     // Add chart on new page
     pdf.addPage();
